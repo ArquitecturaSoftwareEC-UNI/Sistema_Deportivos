@@ -1,0 +1,26 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Detalle de Sede - {{ sede.nombre }}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header">
+        <h2>{{ sede.nombre }}</h2>
+        {% if sede.disponible %}
+            <span class="badge badge-success">Disponible</span>
+        {% else %}
+            <span class="badge badge-danger">No disponible</span>
+        {% endif %}
+    </div>
+    <dl class="detail-list">
+        <dt>ID:</dt><dd>#{{ sede.id }}</dd>
+        <dt>Ciudad:</dt><dd>{{ sede.ciudad }}</dd>
+        <dt>Dirección:</dt><dd>{{ sede.direccion }}</dd>
+        <dt>Capacidad:</dt><dd>{{ sede.capacidad }} espectadores</dd>
+        <dt>Fecha de Registro:</dt><dd>{{ sede.fecha_creacion }}</dd>
+    </dl>
+    <div class="card-actions" style="margin-top: 1.5rem;">
+        <a href="{% url 'eventos:lista_sedes' %}" class="btn btn-secondary">Volver</a>
+        <a href="{% url 'eventos:editar_sede' sede.id %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'eventos:eliminar_sede' sede.id %}" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+{% endblock %}

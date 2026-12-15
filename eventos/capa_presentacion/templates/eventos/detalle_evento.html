@@ -1,76 +1,120 @@
 {% extends 'eventos/base.html' %}
 
-{% block title %}Detalle de Evento - Sistema de Eventos Deportivos{% endblock %}
+{% block title %}Detalle de Evento - {{ evento.nombre }}{% endblock %}
 
 {% block content %}
-{% if evento %}
-<div class="row">
-    <div class="col-md-8">
-        <h1>{{ evento.nombre }}</h1>
-        <div class="card mt-4">
-            <div class="card-body">
-                <h5 class="card-title">Información del Evento</h5>
-                <p><strong>Deporte:</strong> {{ evento.deporte.nombre }}</p>
-                <p><strong>Fecha:</strong> {{ evento.fecha|date:"d/m/Y H:i" }}</p>
-                <p><strong>Lugar:</strong> {{ evento.lugar }}</p>
-                <p><strong>Descripción:</strong> {{ evento.descripcion|default:"Sin descripción" }}</p>
-                <p><strong>Fecha de Creación:</strong> {{ evento.fecha_creacion|date:"d/m/Y H:i" }}</p>
-            </div>
-        </div>
+<div class="form-card" style="max-width: 900px; margin-bottom: 2rem;">
+    <div class="page-header">
+        <h2>{{ evento.nombre }}</h2>
+        <span class="badge badge-info">{{ evento.deporte }}</span>
     </div>
-    <div class="col-md-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Acciones</h5>
-                <a href="{% url 'eventos:editar_evento' evento.pk %}" class="btn btn-warning w-100 mb-2">Editar</a>
-                <a href="{% url 'eventos:eliminar_evento' evento.pk %}" class="btn btn-danger w-100 mb-2">Eliminar</a>
-                <a href="{% url 'eventos:lista_eventos' %}" class="btn btn-secondary w-100">Volver a Lista</a>
-            </div>
-        </div>
+
+    <dl class="detail-list">
+        <dt>Identificador:</dt>
+        <dd>#{{ evento.id }}</dd>
+
+        <dt>Deporte:</dt>
+        <dd>{{ evento.deporte }}</dd>
+
+        <dt>Fecha:</dt>
+        <dd>{{ evento.fecha_inicio|default:evento.fecha|default:"Por definir" }}</dd>
+
+        <dt>Sede Asignada:</dt>
+        <dd>
+            {% if evento.sede %}
+                <strong>{{ evento.sede.nombre }}</strong> ({{ evento.sede.ciudad }} — Cap. {{ evento.sede.capacidad }})
+            {% else %}
+                Sin sede asignada
+            {% endif %}
+        </dd>
+
+        <dt>Categoría:</dt>
+        <dd>{{ evento.categoria|default:"Sin categoría asignada" }}</dd>
+
+        <dt>Árbitro / Juez:</dt>
+        <dd>
+            {% if evento.arbitro %}
+                {{ evento.arbitro.nombre }} {{ evento.arbitro.apellido }} (Lic. {{ evento.arbitro.licencia }})
+            {% else %}
+                Sin árbitro asignado
+            {% endif %}
+        </dd>
+
+        {% if evento.descripcion %}
+        <dt>Descripción:</dt>
+        <dd>{{ evento.descripcion }}</dd>
+        {% endif %}
+    </dl>
+
+    <div class="card-actions" style="margin-top: 1.25rem;">
+        <a href="{% url 'eventos:lista_eventos' %}" class="btn btn-secondary">Volver a Eventos</a>
+        <a href="{% url 'eventos:eliminar_evento' evento.id %}" class="btn btn-danger">Eliminar Evento</a>
     </div>
 </div>
 
-<div class="row mt-4">
-    <div class="col-12">
-        <h3>Participantes Inscritos ({{ participantes.count }})</h3>
-        {% if participantes %}
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Apellido</th>
-                        <th>Email</th>
-                        <th>Teléfono</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for participante in participantes %}
-                    <tr>
-                        <td>{{ participante.nombre }}</td>
-                        <td>{{ participante.apellido }}</td>
-                        <td>{{ participante.email }}</td>
-                        <td>{{ participante.telefono|default:"-" }}</td>
-                        <td>
-                            <a href="{% url 'eventos:detalle_participante' participante.pk %}" class="btn btn-sm btn-info">Ver</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+<div class="form-card" style="max-width: 900px; margin-bottom: 2rem;">
+    <div class="page-header">
+        <h3>Inscribir Participante en este Evento</h3>
+    </div>
+
+    <form method="post" action="{% url 'eventos:inscribir_participante' evento.id %}">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="participante_id">Seleccionar Participante</label>
+            <select name="participante_id" id="participante_id" required>
+                <option value="">-- Seleccione un participante --</option>
+                {% for p in participantes %}
+                    <option value="{{ p.id }}">{{ p.nombre }} {{ p.apellido|default:"" }} ({{ p.email|default:p.id }})</option>
+                {% endfor %}
+            </select>
         </div>
+
+        <div class="form-group">
+            <label for="numero_inscripcion">Número de Inscripción (opcional)</label>
+            <input type="text" name="numero_inscripcion" id="numero_inscripcion" placeholder="Dejar vacío para autogenerar">
+        </div>
+
+        <button type="submit" class="btn btn-success">Inscribir Participante</button>
+    </form>
+</div>
+
+<div class="table-wrapper" style="max-width: 900px; margin: 0 auto;">
+    <div style="padding: 1rem 1.25rem; border-bottom: 1px solid var(--border);">
+        <h3>Participantes Inscritos</h3>
+    </div>
+
+    {% with lista=inscripciones|default:evento.eventoparticipante_set.all %}
+        {% if lista %}
+        <table>
+            <thead>
+                <tr>
+                    <th>N.º Inscripción</th>
+                    <th>Participante</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in lista %}
+                <tr>
+                    <td><strong>{{ item.numero_inscripcion|default:item.id }}</strong></td>
+                    <td>{{ item.participante }}</td>
+                    <td><span class="badge badge-success">{{ item.estado|default:"confirmada" }}</span></td>
+                    <td>
+                        <form method="post" action="{% url 'eventos:desinscribir_participante' evento.id item.participante.id %}" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Desinscribir</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
         {% else %}
-        <div class="alert alert-info">
-            No hay participantes inscritos en este evento.
+        <div class="empty-state">
+            <p>Aún no hay participantes inscritos en este evento.</p>
         </div>
         {% endif %}
-    </div>
+    {% endwith %}
 </div>
-{% else %}
-<div class="alert alert-warning">
-    Evento no encontrado.
-</div>
-{% endif %}
 {% endblock %}
-

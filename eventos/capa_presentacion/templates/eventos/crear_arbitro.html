@@ -1,0 +1,25 @@
+{% extends 'eventos/base.html' %}
+{% block title %}{% if form.instance.pk %}Editar Árbitro{% else %}Registrar Árbitro{% endif %}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header">
+        <h2>{% if form.instance.pk %}Editar Árbitro{% else %}Registrar Nuevo Árbitro / Juez{% endif %}</h2>
+    </div>
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small class="help-text">{{ field.help_text }}</small>{% endif %}
+                {% if field.errors %}<div class="field-error">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <div class="card-actions" style="margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a href="{% url 'eventos:lista_arbitros' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

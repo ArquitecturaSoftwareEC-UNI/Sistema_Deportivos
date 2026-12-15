@@ -1,77 +1,91 @@
 {% extends 'eventos/base.html' %}
 
-{% block title %}Inicio - Sistema de Eventos Deportivos{% endblock %}
+{% block title %}Panel Principal - Eventos Deportivos{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-12">
-        <h1 class="mb-4">Bienvenido al Sistema de Eventos Deportivos</h1>
-        <p class="lead">Gestiona deportes, eventos y participantes de manera eficiente.</p>
+<div class="page-header">
+    <div>
+        <h1>Panel de Gestión Deportiva</h1>
+        <p class="subtitle">Administración integral de competencias, escenarios, equipos, árbitros e inscripciones.</p>
     </div>
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-4 mb-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h5 class="card-title">Deportes</h5>
-                <h2 class="text-primary">{{ total_deportes }}</h2>
-                <a href="{% url 'eventos:lista_deportes' %}" class="btn btn-primary">Ver Deportes</a>
-            </div>
+<div class="grid-cards">
+    <div class="card">
+        <div>
+            <h3>Deportes</h3>
+            <p>Catálogo de disciplinas deportivas habilitadas en el sistema.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_deportes' %}" class="btn btn-primary btn-sm">Ver Deportes</a>
+            <a href="{% url 'eventos:crear_deporte' %}" class="btn btn-secondary btn-sm">+ Nuevo</a>
         </div>
     </div>
-    <div class="col-md-4 mb-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h5 class="card-title">Eventos</h5>
-                <h2 class="text-success">{{ total_eventos }}</h2>
-                <a href="{% url 'eventos:lista_eventos' %}" class="btn btn-success">Ver Eventos</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4 mb-4">
-        <div class="card text-center">
-            <div class="card-body">
-                <h5 class="card-title">Participantes</h5>
-                <h2 class="text-info">{{ total_participantes }}</h2>
-                <a href="{% url 'eventos:lista_participantes' %}" class="btn btn-info">Ver Participantes</a>
-            </div>
-        </div>
-    </div>
-</div>
 
-{% if eventos_futuros %}
-<div class="row mt-4">
-    <div class="col-12">
-        <h3>Próximos Eventos</h3>
-        <div class="table-responsive">
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th>Nombre</th>
-                        <th>Deporte</th>
-                        <th>Fecha</th>
-                        <th>Lugar</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for evento in eventos_futuros %}
-                    <tr>
-                        <td>{{ evento.nombre }}</td>
-                        <td>{{ evento.deporte.nombre }}</td>
-                        <td>{{ evento.fecha|date:"d/m/Y H:i" }}</td>
-                        <td>{{ evento.lugar }}</td>
-                        <td>
-                            <a href="{% url 'eventos:detalle_evento' evento.pk %}" class="btn btn-sm btn-outline-primary">Ver</a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+    <div class="card">
+        <div>
+            <h3>Eventos e Inscripciones</h3>
+            <p>Programación de torneos, asignación de sede/árbitro e inscripción de participantes.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_eventos' %}" class="btn btn-primary btn-sm">Ver Eventos</a>
+            <a href="{% url 'eventos:crear_evento' %}" class="btn btn-secondary btn-sm">+ Nuevo</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div>
+            <h3>Participantes</h3>
+            <p>Registro individual de deportistas y atletas del sistema.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_participantes' %}" class="btn btn-primary btn-sm">Ver Participantes</a>
+            <a href="{% url 'eventos:crear_participante' %}" class="btn btn-secondary btn-sm">+ Nuevo</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div>
+            <h3>Equipos / Clubes</h3>
+            <p>Administración de clubes deportivos por disciplina y ciudad.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_equipos' %}" class="btn btn-primary btn-sm">Ver Equipos</a>
+            <a href="{% url 'eventos:crear_equipo' %}" class="btn btn-success btn-sm">+ Nuevo</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div>
+            <h3>Sedes / Escenarios</h3>
+            <p>Control de estadios, coliseos, disponibilidad y capacidad de aforo.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_sedes' %}" class="btn btn-primary btn-sm">Ver Sedes</a>
+            <a href="{% url 'eventos:crear_sede' %}" class="btn btn-success btn-sm">+ Nueva</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div>
+            <h3>Categorías</h3>
+            <p>Configuración de divisiones competitivas por rangos de edad.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_categorias' %}" class="btn btn-primary btn-sm">Ver Categorías</a>
+            <a href="{% url 'eventos:crear_categoria' %}" class="btn btn-success btn-sm">+ Nueva</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div>
+            <h3>Árbitros / Jueces</h3>
+            <p>Cuerpo arbitral certificado por licencia y especialidad deportiva.</p>
+        </div>
+        <div class="card-actions">
+            <a href="{% url 'eventos:lista_arbitros' %}" class="btn btn-primary btn-sm">Ver Árbitros</a>
+            <a href="{% url 'eventos:crear_arbitro' %}" class="btn btn-success btn-sm">+ Nuevo</a>
         </div>
     </div>
 </div>
-{% endif %}
 {% endblock %}
-

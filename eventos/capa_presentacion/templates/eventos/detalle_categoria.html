@@ -1,0 +1,21 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Detalle de Categoría - {{ categoria.nombre }}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header">
+        <h2>{{ categoria.nombre }}</h2>
+    </div>
+    <dl class="detail-list">
+        <dt>ID:</dt><dd>#{{ categoria.id }}</dd>
+        <dt>Edad Mínima:</dt><dd>{{ categoria.edad_minima|default:"No aplica" }}</dd>
+        <dt>Edad Máxima:</dt><dd>{{ categoria.edad_maxima|default:"No aplica" }}</dd>
+        <dt>Descripción:</dt><dd>{{ categoria.descripcion|default:"Sin descripción" }}</dd>
+        <dt>Fecha de Creación:</dt><dd>{{ categoria.fecha_creacion }}</dd>
+    </dl>
+    <div class="card-actions" style="margin-top: 1.5rem;">
+        <a href="{% url 'eventos:lista_categorias' %}" class="btn btn-secondary">Volver</a>
+        <a href="{% url 'eventos:editar_categoria' categoria.id %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'eventos:eliminar_categoria' categoria.id %}" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+{% endblock %}

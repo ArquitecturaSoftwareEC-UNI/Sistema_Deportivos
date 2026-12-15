@@ -1,0 +1,56 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Sedes y Escenarios{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Sedes / Escenarios Deportivos</h1>
+        <p class="subtitle">Escenarios registrados, capacidad de aforo y disponibilidad.</p>
+    </div>
+    <a href="{% url 'eventos:crear_sede' %}" class="btn btn-success">+ Registrar Sede</a>
+</div>
+<div class="table-wrapper">
+    {% if sedes %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Ciudad</th>
+                <th>Dirección</th>
+                <th>Capacidad</th>
+                <th>Disponible</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sede in sedes %}
+            <tr>
+                <td>#{{ sede.id }}</td>
+                <td><strong>{{ sede.nombre }}</strong></td>
+                <td>{{ sede.ciudad }}</td>
+                <td>{{ sede.direccion }}</td>
+                <td>{{ sede.capacidad }} pers.</td>
+                <td>
+                    {% if sede.disponible %}
+                        <span class="badge badge-success">Disponible</span>
+                    {% else %}
+                        <span class="badge badge-danger">No disponible</span>
+                    {% endif %}
+                </td>
+                <td class="card-actions">
+                    <a href="{% url 'eventos:detalle_sede' sede.id %}" class="btn btn-secondary btn-sm">Detalle</a>
+                    <a href="{% url 'eventos:editar_sede' sede.id %}" class="btn btn-primary btn-sm">Editar</a>
+                    <a href="{% url 'eventos:eliminar_sede' sede.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No hay sedes registradas todavía.</p><br>
+        <a href="{% url 'eventos:crear_sede' %}" class="btn btn-primary">Registrar primera sede</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

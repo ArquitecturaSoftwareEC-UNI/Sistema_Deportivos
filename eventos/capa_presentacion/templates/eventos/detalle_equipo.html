@@ -1,0 +1,22 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Detalle de Equipo - {{ equipo.nombre }}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header">
+        <h2>{{ equipo.nombre }}</h2>
+        <span class="badge badge-info">{{ equipo.deporte }}</span>
+    </div>
+    <dl class="detail-list">
+        <dt>ID:</dt><dd>#{{ equipo.id }}</dd>
+        <dt>Deporte:</dt><dd>{{ equipo.deporte }}</dd>
+        <dt>Ciudad:</dt><dd>{{ equipo.ciudad }}</dd>
+        <dt>Fecha de Fundación:</dt><dd>{{ equipo.fecha_fundacion|default:"No especificada" }}</dd>
+        <dt>Fecha de Registro:</dt><dd>{{ equipo.fecha_creacion }}</dd>
+    </dl>
+    <div class="card-actions" style="margin-top: 1.5rem;">
+        <a href="{% url 'eventos:lista_equipos' %}" class="btn btn-secondary">Volver</a>
+        <a href="{% url 'eventos:editar_equipo' equipo.id %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'eventos:eliminar_equipo' equipo.id %}" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+{% endblock %}
