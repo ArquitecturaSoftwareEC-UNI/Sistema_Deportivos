@@ -1,0 +1,48 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Árbitros y Jueces{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Árbitros / Jueces</h1>
+        <p class="subtitle">Cuerpo arbitral certificado por disciplina deportiva.</p>
+    </div>
+    <a href="{% url 'eventos:crear_arbitro' %}" class="btn btn-success">+ Registrar Árbitro</a>
+</div>
+<div class="table-wrapper">
+    {% if arbitros %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre Completo</th>
+                <th>Email</th>
+                <th>Licencia</th>
+                <th>Deporte</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for arbitro in arbitros %}
+            <tr>
+                <td>#{{ arbitro.id }}</td>
+                <td><strong>{{ arbitro.nombre }} {{ arbitro.apellido }}</strong></td>
+                <td>{{ arbitro.email }}</td>
+                <td><span class="badge badge-info">{{ arbitro.licencia }}</span></td>
+                <td>{{ arbitro.deporte }}</td>
+                <td class="card-actions">
+                    <a href="{% url 'eventos:detalle_arbitro' arbitro.id %}" class="btn btn-secondary btn-sm">Detalle</a>
+                    <a href="{% url 'eventos:editar_arbitro' arbitro.id %}" class="btn btn-primary btn-sm">Editar</a>
+                    <a href="{% url 'eventos:eliminar_arbitro' arbitro.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No hay árbitros registrados todavía.</p><br>
+        <a href="{% url 'eventos:crear_arbitro' %}" class="btn btn-primary">Registrar primer árbitro</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

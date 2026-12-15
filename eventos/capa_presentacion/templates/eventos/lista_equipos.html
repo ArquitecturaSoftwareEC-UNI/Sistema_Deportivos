@@ -1,0 +1,48 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Equipos y Clubes{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Equipos / Clubes</h1>
+        <p class="subtitle">Clubes deportivos registrados por disciplina y ciudad.</p>
+    </div>
+    <a href="{% url 'eventos:crear_equipo' %}" class="btn btn-success">+ Registrar Equipo</a>
+</div>
+<div class="table-wrapper">
+    {% if equipos %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Deporte</th>
+                <th>Ciudad</th>
+                <th>Fecha Fundación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for equipo in equipos %}
+            <tr>
+                <td>#{{ equipo.id }}</td>
+                <td><strong>{{ equipo.nombre }}</strong></td>
+                <td>{{ equipo.deporte }}</td>
+                <td>{{ equipo.ciudad }}</td>
+                <td>{{ equipo.fecha_fundacion|default:"—" }}</td>
+                <td class="card-actions">
+                    <a href="{% url 'eventos:detalle_equipo' equipo.id %}" class="btn btn-secondary btn-sm">Detalle</a>
+                    <a href="{% url 'eventos:editar_equipo' equipo.id %}" class="btn btn-primary btn-sm">Editar</a>
+                    <a href="{% url 'eventos:eliminar_equipo' equipo.id %}" class="btn btn-danger btn-sm">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>No hay equipos registrados todavía.</p><br>
+        <a href="{% url 'eventos:crear_equipo' %}" class="btn btn-primary">Registrar primer equipo</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

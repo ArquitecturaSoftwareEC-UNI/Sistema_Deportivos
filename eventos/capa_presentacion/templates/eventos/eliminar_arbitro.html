@@ -1,0 +1,17 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Eliminar Árbitro{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header"><h2>Confirmar Eliminación</h2></div>
+    <div class="alert alert-danger">
+        ¿Estás segura de que deseas eliminar al árbitro <strong>{{ arbitro.nombre }} {{ arbitro.apellido }}</strong>?
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="card-actions">
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'eventos:lista_arbitros' %}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

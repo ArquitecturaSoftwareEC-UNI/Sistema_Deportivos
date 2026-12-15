@@ -1,0 +1,22 @@
+{% extends 'eventos/base.html' %}
+{% block title %}Detalle de Árbitro - {{ arbitro.nombre }} {{ arbitro.apellido }}{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div class="page-header">
+        <h2>{{ arbitro.nombre }} {{ arbitro.apellido }}</h2>
+        <span class="badge badge-info">Lic. {{ arbitro.licencia }}</span>
+    </div>
+    <dl class="detail-list">
+        <dt>ID:</dt><dd>#{{ arbitro.id }}</dd>
+        <dt>Correo Electrónico:</dt><dd>{{ arbitro.email }}</dd>
+        <dt>Licencia:</dt><dd>{{ arbitro.licencia }}</dd>
+        <dt>Deporte:</dt><dd>{{ arbitro.deporte }}</dd>
+        <dt>Fecha de Registro:</dt><dd>{{ arbitro.fecha_creacion }}</dd>
+    </dl>
+    <div class="card-actions" style="margin-top: 1.5rem;">
+        <a href="{% url 'eventos:lista_arbitros' %}" class="btn btn-secondary">Volver</a>
+        <a href="{% url 'eventos:editar_arbitro' arbitro.id %}" class="btn btn-primary">Editar</a>
+        <a href="{% url 'eventos:eliminar_arbitro' arbitro.id %}" class="btn btn-danger">Eliminar</a>
+    </div>
+</div>
+{% endblock %}
