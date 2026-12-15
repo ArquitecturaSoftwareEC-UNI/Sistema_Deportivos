@@ -313,6 +313,7 @@ class EventoReglasAvanzadasTest(TestCase):
         participante_mock = SimpleNamespace(id=5, nombre_completo="Luis Gómez")
 
         with patch.object(services.EventoRepository, 'get_by_id', return_value=evento_mock), \
+             patch.object(services.EventoRepository, 'contar_inscripciones', return_value=2, create=True), \
              patch.object(services.ParticipanteRepository, 'get_by_id', return_value=participante_mock):
             with self.assertRaises(ValidationError):
                 EventoService.inscribir_participante(10, 5)
