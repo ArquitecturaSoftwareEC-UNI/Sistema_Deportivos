@@ -1,9 +1,28 @@
-version: '3.8'
-
 services:
-  web:
+  # ==================== NODO 1: CAPA DE PRESENTACIÓN ====================
+  nodo_presentacion:
+    image: nginx:1.25-alpine
+    container_name: nodo_presentacion
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_volume:/app/staticfiles:ro
+    depends_on:
+      - nodo_controladores
+      - nodo_negocio
+    networks:
+      - red_ncapas
+    restart: unless-stopped
+
+  # ==================== NODO 2: CAPA DE CONTROLADORES ====================
+  nodo_controladores:
     build: .
-    command: python manage.py runserver 0.0.0.0:8000
+    container_name: nodo_controladores
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             python manage.py runserver 0.0.0.0:8000"
     volumes:
       - .:/app
       - static_volume:/app/staticfiles
@@ -12,12 +31,48 @@ services:
     environment:
       - DEBUG=1
       - SECRET_KEY=django-insecure-change-in-production
+      - POSTGRES_DB=eventos_db
+      - POSTGRES_USER=eventos_user
+      - POSTGRES_PASSWORD=eventos_pass
+      - POSTGRES_HOST=nodo_datos
+      - POSTGRES_PORT=5432
+      - NODO_CAPA=controladores
     depends_on:
-      - db
+      nodo_datos:
+        condition: service_healthy
+    networks:
+      - red_ncapas
     restart: unless-stopped
 
-  db:
+  # ==================== NODO 3: CAPA DE LÓGICA DE NEGOCIO ====================
+  nodo_negocio:
+    build: .
+    container_name: nodo_negocio
+    command: python eventos/capa_negocio/node_server.py
+    volumes:
+      - .:/app
+    ports:
+      - "8001:8001"
+    environment:
+      - DEBUG=1
+      - POSTGRES_DB=eventos_db
+      - POSTGRES_USER=eventos_user
+      - POSTGRES_PASSWORD=eventos_pass
+      - POSTGRES_HOST=nodo_datos
+      - POSTGRES_PORT=5432
+      - NEGOCIO_PORT=8001
+      - NODO_CAPA=negocio
+    depends_on:
+      nodo_datos:
+        condition: service_healthy
+    networks:
+      - red_ncapas
+    restart: unless-stopped
+
+  # ==================== NODO 4: CAPA DE DATOS (POSTGRESQL) ====================
+  nodo_datos:
     image: postgres:15-alpine
+    container_name: nodo_datos
     volumes:
       - postgres_data:/var/lib/postgresql/data
     environment:
@@ -26,9 +81,19 @@ services:
       - POSTGRES_PASSWORD=eventos_pass
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U eventos_user -d eventos_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - red_ncapas
     restart: unless-stopped
 
 volumes:
   postgres_data:
   static_volume:
 
+networks:
+  red_ncapas:
+    driver: bridge

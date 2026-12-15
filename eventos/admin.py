@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Deporte, Evento, Participante, EventoParticipante
+from eventos.capa_datos.models import Deporte, Evento, Participante, EventoParticipante
 
 
 @admin.register(Deporte)
