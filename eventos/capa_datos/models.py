@@ -40,6 +40,94 @@ class Participante(models.Model):
         return f"{self.nombre} {self.apellido}"
 
 
+class Equipo(models.Model):
+    """Modelo para representar un equipo o club deportivo"""
+    nombre = models.CharField(max_length=100, unique=True, verbose_name="Nombre")
+    deporte = models.ForeignKey(
+        Deporte,
+        on_delete=models.CASCADE,
+        related_name='equipos',
+        verbose_name="Deporte"
+    )
+    ciudad = models.CharField(max_length=100, verbose_name="Ciudad")
+    fecha_fundacion = models.DateField(blank=True, null=True, verbose_name="Fecha de Fundación")
+    fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
+
+    class Meta:
+        app_label = 'eventos'
+        verbose_name = "Equipo"
+        verbose_name_plural = "Equipos"
+        ordering = ['nombre']
+
+    def __str__(self):
+        return f"{self.nombre} ({self.deporte.nombre})"
+
+
+class Sede(models.Model):
+    """Modelo para representar una sede o escenario deportivo"""
+    nombre = models.CharField(max_length=150, unique=True, verbose_name="Nombre")
+    direccion = models.CharField(max_length=250, verbose_name="Dirección")
+    ciudad = models.CharField(max_length=100, verbose_name="Ciudad")
+    capacidad = models.PositiveIntegerField(default=100, verbose_name="Capacidad")
+    disponible = models.BooleanField(default=True, verbose_name="Disponible")
+    fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
+
+    class Meta:
+        app_label = 'eventos'
+        verbose_name = "Sede"
+        verbose_name_plural = "Sedes"
+        ordering = ['nombre']
+
+    def __str__(self):
+        return f"{self.nombre} - {self.ciudad}"
+
+
+class Categoria(models.Model):
+    """Modelo para representar una categoría de evento"""
+    nombre = models.CharField(max_length=100, unique=True, verbose_name="Nombre")
+    descripcion = models.TextField(blank=True, null=True, verbose_name="Descripción")
+    edad_minima = models.PositiveIntegerField(blank=True, null=True, verbose_name="Edad Mínima")
+    edad_maxima = models.PositiveIntegerField(blank=True, null=True, verbose_name="Edad Máxima")
+    fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
+
+    class Meta:
+        app_label = 'eventos'
+        verbose_name = "Categoría"
+        verbose_name_plural = "Categorías"
+        ordering = ['nombre']
+
+    def __str__(self):
+        return self.nombre
+
+
+class Arbitro(models.Model):
+    """Modelo para representar un árbitro o juez"""
+    nombre = models.CharField(max_length=100, verbose_name="Nombre")
+    apellido = models.CharField(max_length=100, verbose_name="Apellido")
+    email = models.EmailField(unique=True, verbose_name="Email")
+    licencia = models.CharField(max_length=50, unique=True, verbose_name="Licencia")
+    deporte = models.ForeignKey(
+        Deporte,
+        on_delete=models.CASCADE,
+        related_name='arbitros',
+        verbose_name="Deporte"
+    )
+    fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
+
+    class Meta:
+        app_label = 'eventos'
+        verbose_name = "Árbitro"
+        verbose_name_plural = "Árbitros"
+        ordering = ['apellido', 'nombre']
+
+    def __str__(self):
+        return f"{self.nombre} {self.apellido}"
+
+    @property
+    def nombre_completo(self):
+        return f"{self.nombre} {self.apellido}"
+
+
 class Evento(models.Model):
     """Modelo para representar un evento deportivo"""
     nombre = models.CharField(max_length=200, verbose_name="Nombre")
@@ -57,6 +145,30 @@ class Evento(models.Model):
         through='EventoParticipante',
         related_name='eventos',
         verbose_name="Participantes"
+    )
+    sede = models.ForeignKey(
+        Sede,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='eventos',
+        verbose_name="Sede"
+    )
+    categoria = models.ForeignKey(
+        Categoria,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='eventos',
+        verbose_name="Categoría"
+    )
+    arbitro = models.ForeignKey(
+        Arbitro,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='eventos',
+        verbose_name="Árbitro"
     )
     fecha_creacion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Creación")
 
@@ -76,6 +188,7 @@ class EventoParticipante(models.Model):
     participante = models.ForeignKey(Participante, on_delete=models.CASCADE, verbose_name="Participante")
     fecha_inscripcion = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de Inscripción")
     numero_inscripcion = models.CharField(max_length=50, blank=True, null=True, verbose_name="Número de Inscripción")
+    estado = models.CharField(max_length=20, default='confirmada', verbose_name="Estado")
 
     class Meta:
         app_label = 'eventos'
