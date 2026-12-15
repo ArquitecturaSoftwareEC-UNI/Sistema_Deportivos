@@ -36,6 +36,7 @@ services:
       - POSTGRES_PASSWORD=eventos_pass
       - POSTGRES_HOST=nodo_datos
       - POSTGRES_PORT=5432
+      - NEGOCIO_URL=http://nodo_negocio:8001
       - NODO_CAPA=controladores
     depends_on:
       nodo_datos:
