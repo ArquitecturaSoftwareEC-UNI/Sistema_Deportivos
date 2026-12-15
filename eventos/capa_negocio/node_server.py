@@ -16,23 +16,57 @@ import django  # noqa: E402
 
 django.setup()
 
-from eventos.capa_negocio.services import DeporteService, EventoService, ParticipanteService  # noqa: E402
+from eventos.capa_negocio.services import (  # noqa: E402
+    ArbitroService,
+    CategoriaService,
+    DeporteService,
+    EquipoService,
+    EventoService,
+    ParticipanteService,
+    SedeService,
+)
+
+
+def _contar_seguro(service_cls):
+    """Obtiene el conteo de un servicio; si Nodo 4 aún no integró su tabla/repo, lo indica."""
+    try:
+        return service_cls.obtener_todos().count()
+    except RuntimeError:
+        return 'pendiente_nodo_datos'
+
+
+def obtener_estado_negocio():
+    """Construye el reporte JSON del estado del Nodo 3."""
+    return {
+        'nodo': 'nodo_negocio',
+        'capa': 'Capa de Lógica de Negocio (Services)',
+        'estado': 'activo',
+        'servicios_registrados': [
+            'DeporteService',
+            'ParticipanteService',
+            'EventoService',
+            'EquipoService',
+            'SedeService',
+            'CategoriaService',
+            'ArbitroService',
+        ],
+        'resumen': {
+            'total_deportes': DeporteService.obtener_todos().count(),
+            'total_eventos': EventoService.obtener_todos().count(),
+            'total_participantes': ParticipanteService.obtener_todos().count(),
+            'total_equipos': _contar_seguro(EquipoService),
+            'total_sedes': _contar_seguro(SedeService),
+            'total_categorias': _contar_seguro(CategoriaService),
+            'total_arbitros': _contar_seguro(ArbitroService),
+        },
+    }
 
 
 class NegocioHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path in ('/', '/health', '/status'):
             try:
-                payload = {
-                    'nodo': 'nodo_negocio',
-                    'capa': 'Capa de Lógica de Negocio (Services)',
-                    'estado': 'activo',
-                    'resumen': {
-                        'total_deportes': DeporteService.obtener_todos().count(),
-                        'total_eventos': EventoService.obtener_todos().count(),
-                        'total_participantes': ParticipanteService.obtener_todos().count(),
-                    },
-                }
+                payload = obtener_estado_negocio()
                 status = 200
             except Exception as exc:
                 payload = {
