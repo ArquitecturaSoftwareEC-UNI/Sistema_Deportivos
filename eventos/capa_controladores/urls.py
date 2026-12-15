@@ -3,28 +3,42 @@ from eventos.capa_controladores import views
 
 app_name = 'eventos'
 
+
+def crud(prefijo, singular, plural, lista, crear, detalle, editar, eliminar):
+    """Las 5 rutas CRUD de un módulo con los nombres del contrato (lista_X, crear_X, ...)."""
+    return [
+        path(f'{prefijo}/', lista.as_view(), name=f'lista_{plural}'),
+        path(f'{prefijo}/crear/', crear.as_view(), name=f'crear_{singular}'),
+        path(f'{prefijo}/<int:pk>/', detalle.as_view(), name=f'detalle_{singular}'),
+        path(f'{prefijo}/<int:pk>/editar/', editar.as_view(), name=f'editar_{singular}'),
+        path(f'{prefijo}/<int:pk>/eliminar/', eliminar.as_view(), name=f'eliminar_{singular}'),
+    ]
+
+
 urlpatterns = [
-    # Home
     path('', views.home, name='home'),
+    path('estado/', views.estado_nodos, name='estado_nodos'),
 
-    # Deportes
-    path('deportes/', views.DeporteListView.as_view(), name='lista_deportes'),
-    path('deportes/crear/', views.DeporteCreateView.as_view(), name='crear_deporte'),
-    path('deportes/<int:pk>/', views.DeporteDetailView.as_view(), name='detalle_deporte'),
-    path('deportes/<int:pk>/editar/', views.DeporteUpdateView.as_view(), name='editar_deporte'),
-    path('deportes/<int:pk>/eliminar/', views.DeporteDeleteView.as_view(), name='eliminar_deporte'),
+    *crud('deportes', 'deporte', 'deportes', views.DeporteListView, views.DeporteCreateView,
+          views.DeporteDetailView, views.DeporteUpdateView, views.DeporteDeleteView),
+    *crud('participantes', 'participante', 'participantes', views.ParticipanteListView,
+          views.ParticipanteCreateView, views.ParticipanteDetailView, views.ParticipanteUpdateView,
+          views.ParticipanteDeleteView),
+    *crud('eventos', 'evento', 'eventos', views.EventoListView, views.EventoCreateView,
+          views.EventoDetailView, views.EventoUpdateView, views.EventoDeleteView),
 
-    # Participantes
-    path('participantes/', views.ParticipanteListView.as_view(), name='lista_participantes'),
-    path('participantes/crear/', views.ParticipanteCreateView.as_view(), name='crear_participante'),
-    path('participantes/<int:pk>/', views.ParticipanteDetailView.as_view(), name='detalle_participante'),
-    path('participantes/<int:pk>/editar/', views.ParticipanteUpdateView.as_view(), name='editar_participante'),
-    path('participantes/<int:pk>/eliminar/', views.ParticipanteDeleteView.as_view(), name='eliminar_participante'),
+    # Módulo 5: Inscripciones
+    path('eventos/<int:pk>/inscribir/', views.inscribir_participante, name='inscribir_participante'),
+    path('eventos/<int:pk>/desinscribir/<int:participante_id>/', views.desinscribir_participante,
+         name='desinscribir_participante'),
 
-    # Eventos
-    path('eventos/', views.EventoListView.as_view(), name='lista_eventos'),
-    path('eventos/crear/', views.EventoCreateView.as_view(), name='crear_evento'),
-    path('eventos/<int:pk>/', views.EventoDetailView.as_view(), name='detalle_evento'),
-    path('eventos/<int:pk>/editar/', views.EventoUpdateView.as_view(), name='editar_evento'),
-    path('eventos/<int:pk>/eliminar/', views.EventoDeleteView.as_view(), name='eliminar_evento'),
+    # Módulos 1-4
+    *crud('equipos', 'equipo', 'equipos', views.EquipoListView, views.EquipoCreateView,
+          views.EquipoDetailView, views.EquipoUpdateView, views.EquipoDeleteView),
+    *crud('sedes', 'sede', 'sedes', views.SedeListView, views.SedeCreateView,
+          views.SedeDetailView, views.SedeUpdateView, views.SedeDeleteView),
+    *crud('categorias', 'categoria', 'categorias', views.CategoriaListView, views.CategoriaCreateView,
+          views.CategoriaDetailView, views.CategoriaUpdateView, views.CategoriaDeleteView),
+    *crud('arbitros', 'arbitro', 'arbitros', views.ArbitroListView, views.ArbitroCreateView,
+          views.ArbitroDetailView, views.ArbitroUpdateView, views.ArbitroDeleteView),
 ]
