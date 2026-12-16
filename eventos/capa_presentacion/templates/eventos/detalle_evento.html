@@ -60,8 +60,8 @@
     <form method="post" action="{% url 'eventos:inscribir_participante' evento.id %}">
         {% csrf_token %}
         <div class="form-group">
-            <label for="participante_id">Seleccionar Participante</label>
-            <select name="participante_id" id="participante_id" required>
+            <label for="participante">Seleccionar Participante</label>
+            <select name="participante" id="participante" required>
                 <option value="">-- Seleccione un participante --</option>
                 {% for p in todos_participantes %}
                     <option value="{{ p.id }}">{{ p.nombre }} {{ p.apellido|default:"" }} ({{ p.email|default:p.id }})</option>
