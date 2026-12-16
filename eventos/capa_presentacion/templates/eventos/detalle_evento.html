@@ -63,7 +63,7 @@
             <label for="participante_id">Seleccionar Participante</label>
             <select name="participante_id" id="participante_id" required>
                 <option value="">-- Seleccione un participante --</option>
-                {% for p in participantes %}
+                {% for p in todos_participantes %}
                     <option value="{{ p.id }}">{{ p.nombre }} {{ p.apellido|default:"" }} ({{ p.email|default:p.id }})</option>
                 {% endfor %}
             </select>
