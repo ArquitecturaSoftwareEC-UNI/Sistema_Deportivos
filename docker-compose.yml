@@ -38,6 +38,8 @@ services:
       - POSTGRES_PORT=5432
       - NEGOCIO_URL=http://nodo_negocio:8001
       - NODO_CAPA=controladores
+      # Agregar aquí http://IP_PC1:8080 cuando se use la IP del Nodo 1
+      - CSRF_TRUSTED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000
     depends_on:
       nodo_datos:
         condition: service_healthy

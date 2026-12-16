@@ -28,6 +28,18 @@ DEBUG = os.environ.get('DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = ['*']
 
+# Orígenes desde los que el navegador puede enviar formularios (POST).
+# Necesario porque el Nodo 1 (nginx, puerto 8080) reenvía las peticiones al Nodo 2 (puerto 8000).
+# Se lee de la variable de entorno, separada por comas. Ej.: http://localhost:8080,http://IP_PC1:8080
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in os.environ.get(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://localhost:8080,http://127.0.0.1:8080,http://localhost:8000,http://127.0.0.1:8000',
+    ).split(',')
+    if o.strip()
+]
+
 
 # Application definition
 
